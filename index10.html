@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Chapter 2026 - Portal Dual-Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #f0f0f0; font-family: 'Poppins', sans-serif; min-height: 100vh; margin: 0; }
+        .gothic-font { font-family: 'UnifrakturMaguntia', cursive; }
+        .card { background: white; border: 4px solid #000; box-shadow: 15px 15px 0px #000; width: 100%; max-width: 450px; padding: 2rem; }
+        .custom-card { background: white; border: 3px solid #000; box-shadow: 12px 12px 0px #000; }
+        .input-field { border: 2px solid #000; padding: 12px; width: 100%; margin-bottom: 1rem; outline: none; transition: 0.2s; text-align: center; }
+        .btn-black { background: #000; color: #fff; width: 100%; padding: 15px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-black:hover { background: #333; transform: translate(-2px, -2px); box-shadow: 4px 4px 0px #666; }
+        .hidden { display: none; }
+        .status-aktif { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .status-non { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .table-container { max-height: 400px; overflow-y: auto; border: 2px solid #000; }
+        .stat-box { border: 2px solid #000; padding: 10px; text-align: center; background: #fff; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div id="menuUtama" class="card text-center">
+        <h1 class="text-6xl gothic-font mb-2">Last Chapter</h1>
+        <p class="tracking-[0.3em] text-[10px] uppercase font-bold text-gray-500 mb-8">Stewa 2026</p>
+        <div class="space-y-4">
+            <button onclick="pindahHalaman('halamanPeserta')" class="btn-black">👤 PESERTA</button>
+            <button onclick="pindahHalaman('loginAdmin')" class="btn-black !bg-white !text-black border-2 border-black">⚙️ ADMIN</button>
+        </div>
+    </div>
+
+    <div id="loginAdmin" class="card text-center hidden">
+        <button onclick="pindahHalaman('menuUtama')" class="text-[10px] font-bold underline mb-4 block text-left">← BATAL</button>
+        <h1 class="text-4xl gothic-font mb-6">Restricted</h1>
+        <input type="password" id="passAdmin" class="input-field" placeholder="PASSWORD">
+        <button onclick="cekPasswordAdmin()" class="btn-black">BUKA DASHBOARD</button>
+        <p id="errAdmin" class="text-red-600 text-[10px] mt-4 font-bold hidden uppercase">Password Salah!</p>
+    </div>
+
+    <div id="halamanPeserta" class="card text-center hidden">
+        <button onclick="pindahHalaman('menuUtama')" class="text-[10px] font-bold underline mb-4 block text-left">← KEMBALI</button>
+        <h1 class="text-5xl gothic-font mb-6">Verification</h1>
+        <div id="errorMsg" class="hidden bg-red-100 text-red-700 p-2 mb-4 text-xs border border-red-300 font-bold uppercase">Token tidak ditemukan!</div>
+        <input type="password" id="cekToken" class="input-field" placeholder="MASUKKAN TOKEN">
+        <button id="btnVerif" onclick="verifikasiPeserta()" class="btn-black">VERIFIKASI & MASUK</button>
+    </div>
+
+    <div id="boxSelamatDatang" class="card text-center hidden">
+        <h2 class="text-3xl gothic-font mb-4 text-green-600">Welcome</h2>
+        <p id="namaBerhasil" class="text-3xl font-black uppercase mb-4"></p>
+        <div class="bg-green-100 text-green-800 text-[10px] font-bold py-2 px-4 rounded-full border border-green-300">TERVERIFIKASI AKTIF</div>
+        <button onclick="location.reload()" class="mt-8 text-[10px] font-bold text-gray-400 underline block mx-auto">LOGOUT</button>
+    </div>
+
+    <div id="halamanAdmin" class="w-full max-w-6xl mx-auto hidden py-10">
+        <div class="text-center mb-8">
+            <button onclick="location.reload()" class="text-xs font-bold underline mb-4 inline-block">← KELUAR DASHBOARD</button>
+            <h1 class="text-5xl gothic-font mb-2">Master Dashboard</h1>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div class="custom-card p-6 bg-yellow-50">
+                <h3 class="font-bold uppercase text-sm mb-4 border-b-2 border-black">Opsi 1: Upload File Manual (.csv)</h3>
+                <p class="text-[10px] text-gray-600 mb-4">Format kolom: nama, nis, token, status</p>
+                <input type="file" id="csvFile" accept=".csv" class="text-xs mb-4">
+                <button onclick="uploadManual()" class="btn-black !py-2 text-xs">IMPORT DARI FILE</button>
+            </div>
+
+            <div class="custom-card p-6 bg-blue-50">
+                <h3 class="font-bold uppercase text-sm mb-4 border-b-2 border-black">Opsi 2: Cloud Sync (Google Sheets)</h3>
+                <p class="text-[10px] text-gray-600 mb-4">Pastikan akses Spreadsheet sudah "Anyone with link"</p>
+                <button onclick="syncGoogleSheets()" id="btnSync" class="btn-black !bg-blue-600 !py-2 text-xs">TARIK DATA DARI CLOUD</button>
+            </div>
+        </div>
+
+        <div class="custom-card p-6 bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold uppercase text-sm">Database Local (Memory)</h3>
+                <input type="text" onkeyup="cariData()" id="searchBox" class="border-2 border-black px-3 py-1 text-xs outline-none" placeholder="Cari Nama...">
+            </div>
+            <div class="table-container">
+                <table class="w-full text-sm" id="tabelUtama">
+                    <thead class="bg-black text-white text-[10px] uppercase">
+                        <tr>
+                            <th class="p-3 text-left">Nama</th>
+                            <th class="p-3 text-left">NIS</th>
+                            <th class="p-3 text-left">Token</th>
+                            <th class="p-3 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyTabel"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://sheetdb.io/api/v1/p07u70m1xoxay"; 
+        let localDatabase = []; // Database sementara di memory browser
+
+        function pindahHalaman(id) {
+            const list = ['menuUtama', 'halamanPeserta', 'boxSelamatDatang', 'halamanAdmin', 'loginAdmin'];
+            list.forEach(i => document.getElementById(i).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if(id === 'halamanAdmin') document.body.classList.replace('flex', 'block');
+            else document.body.classList.replace('block', 'flex');
+        }
+
+        function cekPasswordAdmin() {
+            if(document.getElementById('passAdmin').value === "lcstewa26") pindahHalaman('halamanAdmin');
+            else document.getElementById('errAdmin').classList.remove('hidden');
+        }
+
+        // --- FITUR SYNC GOOGLE SHEETS ---
+        async function syncGoogleSheets() {
+            const btn = document.getElementById('btnSync');
+            btn.innerText = "SEDANG MENYINKRONKAN...";
+            try {
+                const res = await fetch(API_URL);
+                localDatabase = await res.json();
+                renderTabel();
+                alert("Berhasil menarik " + localDatabase.length + " data dari Google Sheets!");
+            } catch (e) {
+                alert("Gagal koneksi ke SheetDB!");
+            } finally {
+                btn.innerText = "TARIK DATA DARI CLOUD";
+            }
+        }
+
+        // --- FITUR UPLOAD MANUAL (CSV) ---
+        function uploadManual() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            if (!file) return alert("Pilih file CSV dulu!");
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const rows = text.split('\n').slice(1); // Potong header
+                localDatabase = rows.map(row => {
+                    const cols = row.split(',');
+                    return {
+                        nama: cols[0]?.trim(),
+                        nis: cols[1]?.trim(),
+                        token: cols[2]?.trim(),
+                        status: cols[3]?.trim() || "NON-AKTIF"
+                    };
+                }).filter(r => r.nama); // Buang baris kosong
+                renderTabel();
+                alert("Berhasil upload " + localDatabase.length + " data secara manual!");
+            };
+            reader.readAsText(file);
+        }
+
+        function renderTabel() {
+            const body = document.getElementById('bodyTabel');
+            body.innerHTML = '';
+            localDatabase.forEach(p => {
+                const tr = body.insertRow();
+                tr.className = "border-b hover:bg-gray-50";
+                tr.innerHTML = `
+                    <td class="p-3 font-bold text-xs uppercase">${p.nama}</td>
+                    <td class="p-3 font-mono text-[10px]">${p.nis}</td>
+                    <td class="p-3 font-mono text-blue-700 font-bold">${p.token}</td>
+                    <td class="p-3 text-center">
+                        <span class="${p.status === 'AKTIF' ? 'status-aktif' : 'status-non'} px-3 py-1 rounded-full text-[9px] font-black">${p.status}</span>
+                    </td>`;
+            });
+        }
+
+        // --- LOGIC PESERTA (LOGIN VIA TOKEN) ---
+        async function verifikasiPeserta() {
+            const t = document.getElementById('cekToken').value.trim();
+            const btn = document.getElementById('btnVerif');
+            if(!t) return;
+
+            btn.innerText = "VERIFYING...";
+            
+            // 1. Cek di local database dulu (jika admin sudah upload file)
+            let user = localDatabase.find(u => u.token === t);
+
+            // 2. Jika tidak ada di local, cek ke Cloud (SheetDB)
+            if(!user) {
+                try {
+                    const res = await fetch(`${API_URL}/search?token=${t}`);
+                    const data = await res.json();
+                    if(data.length > 0) user = data[0];
+                } catch(e) {}
+            }
+
+            if(user) {
+                // Update status ke Cloud (opsional)
+                fetch(`${API_URL}/nama/${user.nama}`, {
+                    method: 'PATCH',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({data: {status: 'AKTIF'}})
+                });
+                
+                document.getElementById('namaBerhasil').innerText = user.nama;
+                pindahHalaman('boxSelamatDatang');
+            } else {
+                document.getElementById('errorMsg').classList.remove('hidden');
+                btn.innerText = "VERIFIKASI & MASUK";
+            }
+        }
+
+        function cariData() {
+            let s = document.getElementById("searchBox").value.toUpperCase();
+            let tr = document.getElementById("bodyTabel").getElementsByTagName("tr");
+            for (let i = 0; i < tr.length; i++) {
+                tr[i].style.display = tr[i].innerText.toUpperCase().includes(s) ? "" : "none";
+            }
+        }
+    </script>
+</body>
+</html>
